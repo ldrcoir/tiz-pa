@@ -2961,6 +2961,43 @@ void fragment() {
         matne_ghalat.visible = false
         hud.add_child(matne_ghalat)
         _dokmehaye_lamsi_besaz()
+        # HUD باید با تغییر اندازه و نسبت تصویر viewport دوباره چیدمان شود.
+        get_viewport().size_changed.connect(_hud_layout_apply)
+        _hud_layout_apply()
+
+func _hud_layout_apply() -> void:
+        if sanje_hud == null or mostatil_nitro == null:
+                return
+        var vp := get_viewport().get_visible_rect().size
+        var scale_ui := clampf(minf(vp.x / 1280.0, vp.y / 720.0), 0.55, 1.0)
+        var margin := 18.0 * scale_ui
+        var gauge_side := 250.0 * scale_ui
+        var nitro_w := 20.0 * scale_ui
+        var nitro_h := 180.0 * scale_ui
+        # گیج و نیترو از گوشهٔ راست فاصلهٔ متناسب می‌گیرند و روی اطلاعات سمت چپ نمی‌افتند.
+        sanje_hud.size = Vector2(gauge_side, gauge_side)
+        sanje_hud.position = Vector2(-gauge_side - margin, margin)
+        mostatil_nitro.size = Vector2(nitro_w, nitro_h)
+        mostatil_nitro.position = Vector2(-gauge_side - margin - nitro_w - 8.0 * scale_ui, 38.0 * scale_ui)
+        sharge_nitro.position = Vector2(2.0 * scale_ui, 0.0)
+        sharge_nitro.size = Vector2(16.0 * scale_ui, nitro_h)
+        matne_ja.position = Vector2(margin, 8.0 * scale_ui)
+        matne_ja.add_theme_font_size_override("font_size", int(64.0 * scale_ui))
+        matne_dour.position = Vector2(margin, 76.0 * scale_ui)
+        matne_dour.size = Vector2(minf(300.0 * scale_ui, vp.x * 0.48), 40.0 * scale_ui)
+        matne_dour.add_theme_font_size_override("font_size", int(30.0 * scale_ui))
+        matne_zaman.position = Vector2(margin, 116.0 * scale_ui)
+        matne_zaman.size = Vector2(minf(300.0 * scale_ui, vp.x * 0.48), 34.0 * scale_ui)
+        matne_zaman.add_theme_font_size_override("font_size", int(24.0 * scale_ui))
+        matne_vasat.position = Vector2(-300.0 * scale_ui, -160.0 * scale_ui)
+        matne_vasat.size = Vector2(600.0 * scale_ui, 200.0 * scale_ui)
+        matne_vasat.add_theme_font_size_override("font_size", int(150.0 * scale_ui))
+        matne_darift.position = Vector2(60.0 * scale_ui, -40.0 * scale_ui)
+        matne_darift.size = Vector2(300.0 * scale_ui, 60.0 * scale_ui)
+        matne_darift.add_theme_font_size_override("font_size", int(34.0 * scale_ui))
+        matne_ghalat.position = Vector2(-300.0 * scale_ui, -230.0 * scale_ui)
+        matne_ghalat.size = Vector2(600.0 * scale_ui, 60.0 * scale_ui)
+        matne_ghalat.add_theme_font_size_override("font_size", int(36.0 * scale_ui))
 
 func _sanje_kesh(g: Control) -> void:
         var c := g.size * 0.5
