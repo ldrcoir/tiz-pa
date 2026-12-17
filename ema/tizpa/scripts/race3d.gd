@@ -2,7 +2,7 @@ extends Node3D
 
 const TEST_MOSABEGE := false
 
-# صحنه‌ها همه روزِ روشن
+# تمام پنج مرحله در روشنایی روز؛ هیچ مسابقه‌ای در غروب یا شب اجرا نمی‌شود
 const MARHALEHA := [
         {
                 "id": 1, "name": "خیابان ولیعصر", "desc": "درخت‌های چنار و جریان آرام — گرم‌کردن موتور",
@@ -52,24 +52,24 @@ const MARHALEHA := [
                 "bld": [Color(0.92, 0.93, 0.95), Color(0.90, 0.91, 0.94), Color(0.95, 0.94, 0.91), Color(0.89, 0.90, 0.93)],
         },
         {
-                "id": 4, "name": "تجریش — غروب", "desc": "آفتاب طلایی، پیچ‌های ترکیبی — سبقت در شیب!",
+                "id": 4, "name": "تجریش", "desc": "خیابان‌های شمال تهران زیر آفتاب روشن — پیچ‌های ترکیبی و سبقت در شیب!",
                 "laps": 2, "half": 7.6, "skill": 0.95,
-                "reward": 260, "time": "golden",
+                "reward": 260, "time": "day",
                 "ctrl": [
                         Vector3(-170, 0, -140), Vector3(0, 0, -180), Vector3(150, 0, -120),
                         Vector3(195, 0, 0), Vector3(130, 0, 120), Vector3(20, 0, 175),
                         Vector3(-120, 0, 150), Vector3(-200, 0, 30),
                 ],
                 "trees": 0.6, "bazaar": 0.3, "landmark": "",
-                "sky_top": Color(0.36, 0.50, 0.78), "sky_hz": Color(0.98, 0.82, 0.58),
-                "sun": Vector3(0.75, -0.55, 0.35), "sun_col": Color(1.0, 0.83, 0.60), "sun_e": 1.35,
-                "ground": Color(0.55, 0.50, 0.44), "fog": Color(0.95, 0.80, 0.62), "fog_d": 0.0013,
+                "sky_top": Color(0.22, 0.52, 0.93), "sky_hz": Color(0.74, 0.85, 0.94),
+                "sun": Vector3(-0.5, -0.9, -0.35), "sun_col": Color(1.0, 0.97, 0.88), "sun_e": 1.3,
+                "ground": Color(0.55, 0.50, 0.44), "fog": Color(0.80, 0.86, 0.94), "fog_d": 0.0009,
                 "bld": [Color(0.97, 0.92, 0.85), Color(0.94, 0.90, 0.83), Color(0.98, 0.94, 0.87), Color(0.92, 0.88, 0.82)],
         },
         {
                 "id": 5, "name": "میدان آزادی", "desc": "دورِ بلوار بنای آزادی — نبرد نهایی با بهترین‌ها",
                 "laps": 3, "half": 8.5, "skill": 1.0,
-                "reward": 340, "time": "sunset",
+                "reward": 340, "time": "day",
                 "ctrl": [
                         Vector3(-190, 0, -95), Vector3(-60, 0, -185), Vector3(95, 0, -175),
                         Vector3(200, 0, -70), Vector3(185, 0, 80), Vector3(60, 0, 175),
@@ -77,9 +77,9 @@ const MARHALEHA := [
                         Vector3(-60, 0, 0), Vector3(60, 0, 0),
                 ],
                 "trees": 0.35, "bazaar": 0.0, "landmark": "azadi",
-                "sky_top": Color(0.45, 0.48, 0.72), "sky_hz": Color(1.0, 0.72, 0.45),
-                "sun": Vector3(0.85, -0.45, 0.3), "sun_col": Color(1.0, 0.75, 0.48), "sun_e": 1.45,
-                "ground": Color(0.56, 0.50, 0.44), "fog": Color(0.98, 0.76, 0.55), "fog_d": 0.0012,
+                "sky_top": Color(0.28, 0.52, 0.86), "sky_hz": Color(0.80, 0.87, 0.93),
+                "sun": Vector3(0.4, -0.9, -0.4), "sun_col": Color(1.0, 0.98, 0.90), "sun_e": 1.25,
+                "ground": Color(0.56, 0.50, 0.44), "fog": Color(0.82, 0.88, 0.95), "fog_d": 0.0008,
                 "bld": [Color(0.96, 0.90, 0.84), Color(0.92, 0.88, 0.84), Color(0.97, 0.92, 0.86), Color(0.90, 0.86, 0.82)],
         },
 ]
