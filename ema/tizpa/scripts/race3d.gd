@@ -2656,18 +2656,19 @@ func _panel_neshon() -> void:
         # پنل پایان باید با اندازهٔ واقعی viewport هماهنگ شود؛ مختصات ثابت ۱۲۸۰×۷۲۰
         # روی گوشی‌های کوچک و نسبت‌تصویرهای متفاوت پنل را از کادر خارج می‌کرد.
         var vp_size := get_viewport().get_visible_rect().size
-        var panel_w := maxf(280.0, minf(560.0, vp_size.x - 32.0))
-        var panel_h := maxf(240.0, minf(460.0 if not ghahremani else 250.0, vp_size.y - 32.0))
         var narrow_layout := vp_size.x < 620.0
+        var panel_w := maxf(280.0, minf(560.0, vp_size.x - 32.0))
+        var preferred_panel_h := 390.0 if narrow_layout else (280.0 if ghahremani else 460.0)
+        var panel_h := maxf(240.0, minf(preferred_panel_h, vp_size.y - 32.0))
         p.custom_minimum_size = Vector2(panel_w, panel_h)
         var vb := VBoxContainer.new()
-        vb.add_theme_constant_override("separation", 14)
+        vb.add_theme_constant_override("separation", 8 if narrow_layout else 14)
         p.add_child(vb)
         var f := load("res://assets/fonts/Vazirmatn-Bold.ttf")
         var t := Label.new()
         t.text = "پایان مسابقه!"
         t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        t.add_theme_font_size_override("font_size", 40)
+        t.add_theme_font_size_override("font_size", 32 if narrow_layout else 40)
         t.add_theme_color_override("font_color", Color(0.95, 0.76, 0.25))
         if f != null:
                 t.add_theme_font_override("font", f)
@@ -2675,7 +2676,7 @@ func _panel_neshon() -> void:
         var st := Label.new()
         st.text = "★".repeat(setareha) + "☆".repeat(3 - setareha)
         st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        st.add_theme_font_size_override("font_size", 52)
+        st.add_theme_font_size_override("font_size", 42 if narrow_layout else 52)
         st.add_theme_color_override("font_color", Color(0.95, 0.76, 0.25))
         vb.add_child(st)
         var etelaat := Label.new()
@@ -2685,7 +2686,7 @@ func _panel_neshon() -> void:
                 mohu += "۰۱۲۳۴۵۶۷۸۹"[int(ch)] if ch >= "0" and ch <= "9" else ch
         etelaat.text = "جایگاه: " + mohu + " — زمان: " + _zaman_fa(zamane_mosabeqe)
         etelaat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        etelaat.add_theme_font_size_override("font_size", 26)
+        etelaat.add_theme_font_size_override("font_size", 22 if narrow_layout else 26)
         if f != null:
                 etelaat.add_theme_font_override("font", f)
         vb.add_child(etelaat)
@@ -2694,7 +2695,7 @@ func _panel_neshon() -> void:
         hb.add_theme_constant_override("separation", 8 if narrow_layout else 16)
         vb.add_child(hb)
         var button_w := panel_w - 48.0 if narrow_layout else 200.0
-        var button_h := 54.0 if narrow_layout else 74.0
+        var button_h := 48.0 if narrow_layout else 74.0
         var sh_dakheli := int(tarjome["id"]) + 1
         if sh_dakheli <= 5:
                 var dokme_badi := Button.new()
