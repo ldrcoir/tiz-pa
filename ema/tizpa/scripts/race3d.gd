@@ -2653,13 +2653,13 @@ func _panel_neshon() -> void:
         sb.border_width_bottom = 3
         sb.border_color = Color(0.95, 0.76, 0.25)
         p.add_theme_stylebox_override("panel", sb)
-        # انکر پیش‌فرض (0,0) + جای‌گذاری بعد از add_child — انکرِ CENTER قبل از ورود به درخت،
-        # پنل را به (۱۰۰۰،۸۲۰) یعنی بیرونِ صفحه می‌فرستاد (باگ قدیمی پنهان‌بودن پنل پایان)
-        var ja_p := Vector2(640 - 280, 720 - 306) if ghahremani else Vector2(640 - 280, 360 - 230)
-        if ghahremani:
-                p.custom_minimum_size = Vector2(560, 250)
-        else:
-                p.custom_minimum_size = Vector2(560, 460)
+        # پنل پایان باید با اندازهٔ واقعی viewport هماهنگ شود؛ مختصات ثابت ۱۲۸۰×۷۲۰
+        # روی گوشی‌های کوچک و نسبت‌تصویرهای متفاوت پنل را از کادر خارج می‌کرد.
+        var vp_size := get_viewport().get_visible_rect().size
+        var panel_w := maxf(280.0, minf(560.0, vp_size.x - 32.0))
+        var panel_h := maxf(240.0, minf(460.0 if not ghahremani else 250.0, vp_size.y - 32.0))
+        var narrow_layout := vp_size.x < 620.0
+        p.custom_minimum_size = Vector2(panel_w, panel_h)
         var vb := VBoxContainer.new()
         vb.add_theme_constant_override("separation", 14)
         p.add_child(vb)
@@ -2689,15 +2689,17 @@ func _panel_neshon() -> void:
         if f != null:
                 etelaat.add_theme_font_override("font", f)
         vb.add_child(etelaat)
-        var hb := HBoxContainer.new()
+        var hb: BoxContainer = VBoxContainer.new() if narrow_layout else HBoxContainer.new()
         hb.alignment = BoxContainer.ALIGNMENT_CENTER
-        hb.add_theme_constant_override("separation", 16)
+        hb.add_theme_constant_override("separation", 8 if narrow_layout else 16)
         vb.add_child(hb)
+        var button_w := panel_w - 48.0 if narrow_layout else 200.0
+        var button_h := 54.0 if narrow_layout else 74.0
         var sh_dakheli := int(tarjome["id"]) + 1
         if sh_dakheli <= 5:
                 var dokme_badi := Button.new()
                 dokme_badi.text = "مرحله بعد"
-                dokme_badi.custom_minimum_size = Vector2(200, 74)
+                dokme_badi.custom_minimum_size = Vector2(button_w if narrow_layout else 200.0, button_h)
                 _dokme_shekl(dokme_badi, "red")
                 dokme_badi.pressed.connect(func():
                         Koli.set_meta("start_level", sh_dakheli)
@@ -2705,7 +2707,7 @@ func _panel_neshon() -> void:
                 hb.add_child(dokme_badi)
         var dokme_dobare := Button.new()
         dokme_dobare.text = "دوباره"
-        dokme_dobare.custom_minimum_size = Vector2(160, 74)
+        dokme_dobare.custom_minimum_size = Vector2(button_w if narrow_layout else 160.0, button_h)
         _dokme_shekl(dokme_dobare, "dark")
         dokme_dobare.pressed.connect(func():
                 Koli.set_meta("start_level", int(tarjome["id"]))
@@ -2713,7 +2715,7 @@ func _panel_neshon() -> void:
         hb.add_child(dokme_dobare)
         var dokme_menu := Button.new()
         dokme_menu.text = "منو"
-        dokme_menu.custom_minimum_size = Vector2(140, 74)
+        dokme_menu.custom_minimum_size = Vector2(button_w if narrow_layout else 140.0, button_h)
         _dokme_shekl(dokme_menu, "dark")
         dokme_menu.pressed.connect(func():
                 # برای چرخه‌ی تست کامل: برگشت به منو باید علامت بخورد
@@ -2722,8 +2724,12 @@ func _panel_neshon() -> void:
                 get_tree().change_scene_to_file("res://scenes/menu.tscn"))
         hb.add_child(dokme_menu)
         $HUD.add_child(p)
-        # حالا که والد شناخته شد، جای پنل را داخل کادر بگذار
-        p.position = ja_p
+        # پنل با انکر مرکزی و اندازهٔ محدودشده در کادر قرار می‌گیرد.
+        p.set_anchors_preset(Control.PRESET_CENTER)
+        p.offset_left = -panel_w * 0.5
+        p.offset_right = panel_w * 0.5
+        p.offset_top = -panel_h * 0.5
+        p.offset_bottom = panel_h * 0.5
         print("[tizpa][race] PANEL OK rect=", p.get_global_rect())
 
 # صحنه‌ی قهرمانی: عکس تمام‌صفحه‌ی سکوی اول + مدال طلا + بند پرچم ایران + برفک طلایی
@@ -2783,8 +2789,9 @@ func _sahne_ghahremani() -> void:
         konfetti.lifetime = 2.8
         konfetti.preprocess = 0.5
         konfetti.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-        konfetti.emission_rect_extents = Vector2(640, 10)
-        konfetti.position = Vector2(640, -20)
+        var viewport_size := get_viewport().get_visible_rect().size
+        konfetti.emission_rect_extents = Vector2(viewport_size.x * 0.5, 10)
+        konfetti.position = Vector2(viewport_size.x * 0.5, -20)
         konfetti.direction = Vector2(0, 1)
         konfetti.spread = 20.0
         konfetti.gravity = Vector2(0, 220)
