@@ -3093,8 +3093,8 @@ func _dokmehaye_lamsi_besaz() -> void:
 # روی هر گوشی‌ای با هر نسبت تصویر، دکمه‌ها داخل کادر می‌مانند — اندازه‌ها از ابعاد واقعی صفحه می‌آیند
 func _zoonha() -> Dictionary:
         var vp: Vector2 = get_viewport().get_visible_rect().size
-        var W := maxf(vp.x, 640.0)
-        var H := maxf(vp.y, 360.0)
+        var W := maxf(vp.x, 1.0)
+        var H := maxf(vp.y, 1.0)
         var r_asli := clampf(H * 0.098, 44.0, 78.0)
         var labe := clampf(H * 0.055, 22.0, 46.0)          # فاصله از لبه‌ی پایین
         var kenar := clampf(W * 0.045, 60.0, 200.0)        # فاصله از لبه‌های چپ/راست
