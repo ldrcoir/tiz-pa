@@ -3259,7 +3259,7 @@ func _process(dt: float) -> void:
                                 A.sfx_baz("boost")
                         halat = "race"
                         matne_vasat.text = ""
-        _voroode_mosabeqe()
+        _voroode_mosabeqe(dt)
         if halat == "race" or halat == "finish":
                 zamane_mosabeqe += dt
                 _hasteye_fizik(dt)
@@ -3269,7 +3269,7 @@ func _process(dt: float) -> void:
         _tike_milad(dt)
         _tike_azm_ertebat(dt)
 
-func _voroode_mosabeqe() -> void:
+func _voroode_mosabeqe(dt: float) -> void:
         var ks := _ferman_kibord()
         # فرمان = جوی‌استیکِ انالوگ (با منطقه‌ی مرده) + کلید
         var magh_lamsi := 0.0
@@ -3287,7 +3287,7 @@ func _voroode_mosabeqe() -> void:
         if dar_gir:
                 # برگشت خودکار: گاز قطع، عقب، فرمان به سمت داخل جاده
                 paye_gaz = 0.0
-                v_jelo = move_toward(v_jelo, -8.0, 20.0 * get_process_delta_time())
+                v_jelo = move_toward(v_jelo, -8.0, 20.0 * dt)
                 mizane_ferman = clampf(-signf(janebi_e) * 0.85, -1.0, 1.0)
         if eshare_gaz != null and is_instance_valid(eshare_gaz):
                 eshare_gaz.visible = halat == "race" and not gaz_feshorde and not otopilot and zamane_mosabeqe < 9.0
