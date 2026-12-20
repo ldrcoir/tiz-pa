@@ -146,6 +146,7 @@ var x0_fermane_lamsi := 0.0
 var meghdare_fermane_lamsi := 0.0
 var sh_dokmeha := {}                 # نام دکمه → index لمس
 var joy_kontorol: Control = null     # جوی‌استیکِ رویِ صفحه — پایه + دسته‌گردان
+var dokmeha_namayesh: Dictionary = {} # کنترل‌های تصویریِ قابلِ چیدمانِ دوباره
 
 # ویبرهٔ کوتاهِ بازخورد — رویِ گوشی واقعی می‌لرزد، رویِ دسکتاپ بی‌اثر است
 func _lerze(milisani: int) -> void:
@@ -2998,6 +2999,25 @@ func _hud_layout_apply() -> void:
         matne_ghalat.position = Vector2(-300.0 * scale_ui, -230.0 * scale_ui)
         matne_ghalat.size = Vector2(600.0 * scale_ui, 60.0 * scale_ui)
         matne_ghalat.add_theme_font_size_override("font_size", int(36.0 * scale_ui))
+        # شکل دکمه‌ها، جوی‌استیک و راهنمای گاز نیز باید با همان viewport تازه شوند.
+        var touch_zones := _zoonha()
+        for nam in dokmeha_namayesh.keys():
+                var control: Control = dokmeha_namayesh[nam]
+                var zone: Dictionary = touch_zones[nam]
+                control.set_meta("zone", zone)
+                control.position = zone["pos"] - Vector2(zone["r"], zone["r"])
+                control.size = Vector2(zone["r"] * 2.0, zone["r"] * 2.0)
+                control.queue_redraw()
+        if joy_kontorol != null:
+                var joy_zone: Dictionary = touch_zones["joy"]
+                joy_kontorol.set_meta("zone", joy_zone)
+                joy_kontorol.position = joy_zone["pos"] - Vector2(joy_zone["r"], joy_zone["r"])
+                joy_kontorol.size = Vector2(joy_zone["r"] * 2.0, joy_zone["r"] * 2.0)
+                joy_kontorol.queue_redraw()
+        if eshare_gaz != null:
+                eshare_gaz.position = touch_zones["gaz"]["pos"] + Vector2(-110.0, -160.0) * scale_ui
+                eshare_gaz.size = Vector2(220.0, 40.0) * scale_ui
+                eshare_gaz.add_theme_font_size_override("font_size", int(30.0 * scale_ui))
 
 func _sanje_kesh(g: Control) -> void:
         var c := g.size * 0.5
@@ -3037,16 +3057,20 @@ func _dokmehaye_lamsi_besaz() -> void:
         for nam in zoonha.keys():
                 var z: Dictionary = zoonha[nam]
                 var halqe := Control.new()
+                halqe.set_meta("zone", z)
                 halqe.position = z["pos"] - Vector2(z["r"], z["r"])
                 halqe.size = Vector2(z["r"] * 2, z["r"] * 2)
                 halqe.draw.connect(func():
-                        var c2 := Vector2(z["r"], z["r"])
-                        halqe.draw_circle(c2, z["r"], Color(0.04, 0.05, 0.08, 0.55))
-                        halqe.draw_arc(c2, z["r"] - 2.0, 0.0, TAU, 40, Color(0.96, 0.76, 0.25, 0.75), 3.0)
-                        halqe.draw_circle(c2, z["r"] * 0.82, z["col"])
+                        var zone: Dictionary = halqe.get_meta("zone")
+                        var radius: float = zone["r"]
+                        var center := Vector2(radius, radius)
+                        halqe.draw_circle(center, radius, Color(0.04, 0.05, 0.08, 0.55))
+                        halqe.draw_arc(center, radius - 2.0, 0.0, TAU, 40, Color(0.96, 0.76, 0.25, 0.75), 3.0)
+                        halqe.draw_circle(center, radius * 0.82, zone["col"])
                         if fnt_dokme != null:
-                                halqe.draw_string(fnt_dokme, Vector2(6, z["r"] + 8), z["label"], HORIZONTAL_ALIGNMENT_CENTER, z["r"] * 2 - 12, 20, Color(1, 1, 1, 0.95)))
+                                halqe.draw_string(fnt_dokme, Vector2(6, radius + 8), zone["label"], HORIZONTAL_ALIGNMENT_CENTER, radius * 2 - 12, 20, Color(1, 1, 1, 0.95)))
                 halqe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+                dokmeha_namayesh[nam] = halqe
                 hud.add_child(halqe)
         # یادآوری گاز — تا بازیکن دکمه‌ی گاز را نشناسد
         eshare_gaz = Label.new()
@@ -3067,25 +3091,28 @@ func _dokmehaye_lamsi_besaz() -> void:
         # ── جوی‌استیکِ فرمان — پایه‌ی ثابت + دسته‌گردانِ انالوگ ──
         var j: Dictionary = zoonha["joy"]
         joy_kontorol = Control.new()
+        joy_kontorol.set_meta("zone", j)
         joy_kontorol.position = j["pos"] - Vector2(j["r"], j["r"])
         joy_kontorol.size = Vector2(j["r"] * 2, j["r"] * 2)
         joy_kontorol.draw.connect(func():
-                var c2 := Vector2(j["r"], j["r"])
+                var zone: Dictionary = joy_kontorol.get_meta("zone")
+                var radius: float = zone["r"]
+                var center := Vector2(radius, radius)
                 # پایه‌ی نیمه‌شفاف + حلقه‌ی طلاییِ مسابقه‌ای
-                joy_kontorol.draw_circle(c2, j["r"], Color(0.04, 0.05, 0.08, 0.42))
-                joy_kontorol.draw_arc(c2, j["r"] - 2.0, 0.0, TAU, 48, Color(0.96, 0.76, 0.25, 0.80), 3.0)
-                joy_kontorol.draw_arc(c2, j["r"] * 0.62, 0.0, TAU, 40, Color(1, 1, 1, 0.13), 2.0)
+                joy_kontorol.draw_circle(center, radius, Color(0.04, 0.05, 0.08, 0.42))
+                joy_kontorol.draw_arc(center, radius - 2.0, 0.0, TAU, 48, Color(0.96, 0.76, 0.25, 0.80), 3.0)
+                joy_kontorol.draw_arc(center, radius * 0.62, 0.0, TAU, 40, Color(1, 1, 1, 0.13), 2.0)
                 # چهار جهتِ راهنما
                 for sam in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-                        joy_kontorol.draw_line(c2 + sam * j["r"] * 0.66, c2 + sam * j["r"] * 0.82, Color(1, 1, 1, 0.30), 3.0)
+                        joy_kontorol.draw_line(center + sam * radius * 0.66, center + sam * radius * 0.82, Color(1, 1, 1, 0.30), 3.0)
                 # دسته‌گردان — با فرمانِ جاری جابه‌جا می‌شود
-                var kh: float = meghdare_fermane_lamsi * j["r"] * 0.58
-                var ja_daste := c2 + Vector2(kh, 0)
-                joy_kontorol.draw_circle(ja_daste, j["r"] * 0.30, Color(1, 1, 1, 0.16))
-                joy_kontorol.draw_circle(ja_daste, j["r"] * 0.26, Color(0.96, 0.76, 0.25, 0.92))
+                var kh: float = meghdare_fermane_lamsi * radius * 0.58
+                var ja_daste := center + Vector2(kh, 0)
+                joy_kontorol.draw_circle(ja_daste, radius * 0.30, Color(1, 1, 1, 0.16))
+                joy_kontorol.draw_circle(ja_daste, radius * 0.26, Color(0.96, 0.76, 0.25, 0.92))
                 # برچسبِ کوچکِ زیرِ پایه
                 if fnt_dokme != null:
-                        joy_kontorol.draw_string(fnt_dokme, Vector2(6, j["r"] * 2 - 10), "فرمان", HORIZONTAL_ALIGNMENT_CENTER, j["r"] * 2 - 12, 17, Color(1, 1, 1, 0.70)))
+                        joy_kontorol.draw_string(fnt_dokme, Vector2(6, radius * 2 - 10), "فرمان", HORIZONTAL_ALIGNMENT_CENTER, radius * 2 - 12, 17, Color(1, 1, 1, 0.70)))
         joy_kontorol.mouse_filter = Control.MOUSE_FILTER_IGNORE
         hud.add_child(joy_kontorol)
 
