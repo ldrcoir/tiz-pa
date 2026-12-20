@@ -3055,6 +3055,9 @@ func _dokmehaye_lamsi_besaz() -> void:
         var fnt_dokme: Font = load("res://assets/fonts/Vazirmatn-Bold.ttf")
         var zoonha := _zoonha()
         for nam in zoonha.keys():
+                # جوی‌استیک پایین‌تر با کنترل اختصاصی رسم می‌شود؛ از رسم دوباره‌اش جلوگیری کن.
+                if nam == "joy":
+                        continue
                 var z: Dictionary = zoonha[nam]
                 var halqe := Control.new()
                 halqe.set_meta("zone", z)
