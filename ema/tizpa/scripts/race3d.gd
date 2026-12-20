@@ -2292,6 +2292,7 @@ func _cheraghe_jelo() -> Node3D:
 
 # ═══════════════════ فیزیک بازیکن — قلب دریفت ═══════════════════
 func _hasteye_fizik(dt: float) -> void:
+        ja_qabli = ja
         var gaz: float = 0.0 if paye_termoz else paye_gaz
         if halat != "race":
                 gaz = 0.0
@@ -2379,7 +2380,6 @@ func _hasteye_fizik(dt: float) -> void:
                         ja = ja_hadaf
                 v_jelo *= 1.0 - 3.0 * dt
                 larze = maxf(larze, 0.25)
-        ja_qabli = ja
         _saktha_tasadom(dt)
         # ضدگیر: پشت مانع با گازِ کامل گیر کردی؟ خودش عقب می‌کشد و فرمان به داخل جاده می‌زند
         if dar_gir:
