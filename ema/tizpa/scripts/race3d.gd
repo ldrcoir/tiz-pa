@@ -2,7 +2,7 @@ extends Node3D
 
 const TEST_MOSABEGE := false
 
-# صحنه‌ها همه روزِ روشن
+# سه مرحله روز و دو مرحله غروب؛ تنوع زمانی متناسب با مسیرهای تهران
 const MARHALEHA := [
         {
                 "id": 1, "name": "خیابان ولیعصر", "desc": "درخت‌های چنار و جریان آرام — گرم‌کردن موتور",
@@ -52,7 +52,7 @@ const MARHALEHA := [
                 "bld": [Color(0.92, 0.93, 0.95), Color(0.90, 0.91, 0.94), Color(0.95, 0.94, 0.91), Color(0.89, 0.90, 0.93)],
         },
         {
-                "id": 4, "name": "تجریش — غروب", "desc": "آفتاب طلایی، پیچ‌های ترکیبی — سبقت در شیب!",
+                "id": 4, "name": "تجریش — غروب", "desc": "آفتاب طلاییِ شمال تهران، پیچ‌های ترکیبی — سبقت در شیب!",
                 "laps": 2, "half": 7.6, "skill": 0.95,
                 "reward": 260, "time": "golden",
                 "ctrl": [
@@ -146,6 +146,7 @@ var x0_fermane_lamsi := 0.0
 var meghdare_fermane_lamsi := 0.0
 var sh_dokmeha := {}                 # نام دکمه → index لمس
 var joy_kontorol: Control = null     # جوی‌استیکِ رویِ صفحه — پایه + دسته‌گردان
+var dokmeha_namayesh: Dictionary = {} # کنترل‌های تصویریِ قابلِ چیدمانِ دوباره
 
 # ویبرهٔ کوتاهِ بازخورد — رویِ گوشی واقعی می‌لرزد، رویِ دسکتاپ بی‌اثر است
 func _lerze(milisani: int) -> void:
@@ -2291,6 +2292,7 @@ func _cheraghe_jelo() -> Node3D:
 
 # ═══════════════════ فیزیک بازیکن — قلب دریفت ═══════════════════
 func _hasteye_fizik(dt: float) -> void:
+        ja_qabli = ja
         var gaz: float = 0.0 if paye_termoz else paye_gaz
         if halat != "race":
                 gaz = 0.0
@@ -2378,7 +2380,6 @@ func _hasteye_fizik(dt: float) -> void:
                         ja = ja_hadaf
                 v_jelo *= 1.0 - 3.0 * dt
                 larze = maxf(larze, 0.25)
-        ja_qabli = ja
         _saktha_tasadom(dt)
         # ضدگیر: پشت مانع با گازِ کامل گیر کردی؟ خودش عقب می‌کشد و فرمان به داخل جاده می‌زند
         if dar_gir:
@@ -2653,21 +2654,22 @@ func _panel_neshon() -> void:
         sb.border_width_bottom = 3
         sb.border_color = Color(0.95, 0.76, 0.25)
         p.add_theme_stylebox_override("panel", sb)
-        # انکر پیش‌فرض (0,0) + جای‌گذاری بعد از add_child — انکرِ CENTER قبل از ورود به درخت،
-        # پنل را به (۱۰۰۰،۸۲۰) یعنی بیرونِ صفحه می‌فرستاد (باگ قدیمی پنهان‌بودن پنل پایان)
-        var ja_p := Vector2(640 - 280, 720 - 306) if ghahremani else Vector2(640 - 280, 360 - 230)
-        if ghahremani:
-                p.custom_minimum_size = Vector2(560, 250)
-        else:
-                p.custom_minimum_size = Vector2(560, 460)
+        # پنل پایان باید با اندازهٔ واقعی viewport هماهنگ شود؛ مختصات ثابت ۱۲۸۰×۷۲۰
+        # روی گوشی‌های کوچک و نسبت‌تصویرهای متفاوت پنل را از کادر خارج می‌کرد.
+        var vp_size := get_viewport().get_visible_rect().size
+        var narrow_layout := vp_size.x < 620.0
+        var panel_w := maxf(280.0, minf(560.0, vp_size.x - 32.0))
+        var preferred_panel_h := 390.0 if narrow_layout else (280.0 if ghahremani else 460.0)
+        var panel_h := maxf(240.0, minf(preferred_panel_h, vp_size.y - 32.0))
+        p.custom_minimum_size = Vector2(panel_w, panel_h)
         var vb := VBoxContainer.new()
-        vb.add_theme_constant_override("separation", 14)
+        vb.add_theme_constant_override("separation", 8 if narrow_layout else 14)
         p.add_child(vb)
         var f := load("res://assets/fonts/Vazirmatn-Bold.ttf")
         var t := Label.new()
         t.text = "پایان مسابقه!"
         t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        t.add_theme_font_size_override("font_size", 40)
+        t.add_theme_font_size_override("font_size", 32 if narrow_layout else 40)
         t.add_theme_color_override("font_color", Color(0.95, 0.76, 0.25))
         if f != null:
                 t.add_theme_font_override("font", f)
@@ -2675,7 +2677,7 @@ func _panel_neshon() -> void:
         var st := Label.new()
         st.text = "★".repeat(setareha) + "☆".repeat(3 - setareha)
         st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        st.add_theme_font_size_override("font_size", 52)
+        st.add_theme_font_size_override("font_size", 42 if narrow_layout else 52)
         st.add_theme_color_override("font_color", Color(0.95, 0.76, 0.25))
         vb.add_child(st)
         var etelaat := Label.new()
@@ -2685,19 +2687,21 @@ func _panel_neshon() -> void:
                 mohu += "۰۱۲۳۴۵۶۷۸۹"[int(ch)] if ch >= "0" and ch <= "9" else ch
         etelaat.text = "جایگاه: " + mohu + " — زمان: " + _zaman_fa(zamane_mosabeqe)
         etelaat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        etelaat.add_theme_font_size_override("font_size", 26)
+        etelaat.add_theme_font_size_override("font_size", 22 if narrow_layout else 26)
         if f != null:
                 etelaat.add_theme_font_override("font", f)
         vb.add_child(etelaat)
-        var hb := HBoxContainer.new()
+        var hb: BoxContainer = VBoxContainer.new() if narrow_layout else HBoxContainer.new()
         hb.alignment = BoxContainer.ALIGNMENT_CENTER
-        hb.add_theme_constant_override("separation", 16)
+        hb.add_theme_constant_override("separation", 8 if narrow_layout else 16)
         vb.add_child(hb)
+        var button_w := panel_w - 48.0 if narrow_layout else 200.0
+        var button_h := 48.0 if narrow_layout else 74.0
         var sh_dakheli := int(tarjome["id"]) + 1
         if sh_dakheli <= 5:
                 var dokme_badi := Button.new()
                 dokme_badi.text = "مرحله بعد"
-                dokme_badi.custom_minimum_size = Vector2(200, 74)
+                dokme_badi.custom_minimum_size = Vector2(button_w if narrow_layout else 200.0, button_h)
                 _dokme_shekl(dokme_badi, "red")
                 dokme_badi.pressed.connect(func():
                         Koli.set_meta("start_level", sh_dakheli)
@@ -2705,7 +2709,7 @@ func _panel_neshon() -> void:
                 hb.add_child(dokme_badi)
         var dokme_dobare := Button.new()
         dokme_dobare.text = "دوباره"
-        dokme_dobare.custom_minimum_size = Vector2(160, 74)
+        dokme_dobare.custom_minimum_size = Vector2(button_w if narrow_layout else 160.0, button_h)
         _dokme_shekl(dokme_dobare, "dark")
         dokme_dobare.pressed.connect(func():
                 Koli.set_meta("start_level", int(tarjome["id"]))
@@ -2713,7 +2717,7 @@ func _panel_neshon() -> void:
         hb.add_child(dokme_dobare)
         var dokme_menu := Button.new()
         dokme_menu.text = "منو"
-        dokme_menu.custom_minimum_size = Vector2(140, 74)
+        dokme_menu.custom_minimum_size = Vector2(button_w if narrow_layout else 140.0, button_h)
         _dokme_shekl(dokme_menu, "dark")
         dokme_menu.pressed.connect(func():
                 # برای چرخه‌ی تست کامل: برگشت به منو باید علامت بخورد
@@ -2722,8 +2726,12 @@ func _panel_neshon() -> void:
                 get_tree().change_scene_to_file("res://scenes/menu.tscn"))
         hb.add_child(dokme_menu)
         $HUD.add_child(p)
-        # حالا که والد شناخته شد، جای پنل را داخل کادر بگذار
-        p.position = ja_p
+        # پنل با انکر مرکزی و اندازهٔ محدودشده در کادر قرار می‌گیرد.
+        p.set_anchors_preset(Control.PRESET_CENTER)
+        p.offset_left = -panel_w * 0.5
+        p.offset_right = panel_w * 0.5
+        p.offset_top = -panel_h * 0.5
+        p.offset_bottom = panel_h * 0.5
         print("[tizpa][race] PANEL OK rect=", p.get_global_rect())
 
 # صحنه‌ی قهرمانی: عکس تمام‌صفحه‌ی سکوی اول + مدال طلا + بند پرچم ایران + برفک طلایی
@@ -2783,8 +2791,9 @@ func _sahne_ghahremani() -> void:
         konfetti.lifetime = 2.8
         konfetti.preprocess = 0.5
         konfetti.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-        konfetti.emission_rect_extents = Vector2(640, 10)
-        konfetti.position = Vector2(640, -20)
+        var viewport_size := get_viewport().get_visible_rect().size
+        konfetti.emission_rect_extents = Vector2(viewport_size.x * 0.5, 10)
+        konfetti.position = Vector2(viewport_size.x * 0.5, -20)
         konfetti.direction = Vector2(0, 1)
         konfetti.spread = 20.0
         konfetti.gravity = Vector2(0, 220)
@@ -2953,6 +2962,62 @@ void fragment() {
         matne_ghalat.visible = false
         hud.add_child(matne_ghalat)
         _dokmehaye_lamsi_besaz()
+        # HUD باید با تغییر اندازه و نسبت تصویر viewport دوباره چیدمان شود.
+        get_viewport().size_changed.connect(_hud_layout_apply)
+        _hud_layout_apply()
+
+func _hud_layout_apply() -> void:
+        if sanje_hud == null or mostatil_nitro == null:
+                return
+        var vp := get_viewport().get_visible_rect().size
+        var scale_ui := clampf(minf(vp.x / 1280.0, vp.y / 720.0), 0.55, 1.0)
+        var margin := 18.0 * scale_ui
+        var gauge_side := 250.0 * scale_ui
+        var nitro_w := 20.0 * scale_ui
+        var nitro_h := 180.0 * scale_ui
+        # گیج و نیترو از گوشهٔ راست فاصلهٔ متناسب می‌گیرند و روی اطلاعات سمت چپ نمی‌افتند.
+        sanje_hud.size = Vector2(gauge_side, gauge_side)
+        sanje_hud.position = Vector2(-gauge_side - margin, margin)
+        mostatil_nitro.size = Vector2(nitro_w, nitro_h)
+        mostatil_nitro.position = Vector2(-gauge_side - margin - nitro_w - 8.0 * scale_ui, 38.0 * scale_ui)
+        sharge_nitro.position = Vector2(2.0 * scale_ui, 0.0)
+        sharge_nitro.size = Vector2(16.0 * scale_ui, nitro_h)
+        matne_ja.position = Vector2(margin, 8.0 * scale_ui)
+        matne_ja.add_theme_font_size_override("font_size", int(64.0 * scale_ui))
+        matne_dour.position = Vector2(margin, 76.0 * scale_ui)
+        matne_dour.size = Vector2(minf(300.0 * scale_ui, vp.x * 0.48), 40.0 * scale_ui)
+        matne_dour.add_theme_font_size_override("font_size", int(30.0 * scale_ui))
+        matne_zaman.position = Vector2(margin, 116.0 * scale_ui)
+        matne_zaman.size = Vector2(minf(300.0 * scale_ui, vp.x * 0.48), 34.0 * scale_ui)
+        matne_zaman.add_theme_font_size_override("font_size", int(24.0 * scale_ui))
+        matne_vasat.position = Vector2(-300.0 * scale_ui, -160.0 * scale_ui)
+        matne_vasat.size = Vector2(600.0 * scale_ui, 200.0 * scale_ui)
+        matne_vasat.add_theme_font_size_override("font_size", int(150.0 * scale_ui))
+        matne_darift.position = Vector2(60.0 * scale_ui, -40.0 * scale_ui)
+        matne_darift.size = Vector2(300.0 * scale_ui, 60.0 * scale_ui)
+        matne_darift.add_theme_font_size_override("font_size", int(34.0 * scale_ui))
+        matne_ghalat.position = Vector2(-300.0 * scale_ui, -230.0 * scale_ui)
+        matne_ghalat.size = Vector2(600.0 * scale_ui, 60.0 * scale_ui)
+        matne_ghalat.add_theme_font_size_override("font_size", int(36.0 * scale_ui))
+        # شکل دکمه‌ها، جوی‌استیک و راهنمای گاز نیز باید با همان viewport تازه شوند.
+        var touch_zones := _zoonha()
+        for nam in dokmeha_namayesh.keys():
+                var control: Control = dokmeha_namayesh[nam]
+                var zone: Dictionary = touch_zones[nam]
+                control.set_meta("zone", zone)
+                control.position = zone["pos"] - Vector2(zone["r"], zone["r"])
+                control.size = Vector2(zone["r"] * 2.0, zone["r"] * 2.0)
+                control.queue_redraw()
+        if joy_kontorol != null:
+                var joy_zone: Dictionary = touch_zones["joy"]
+                joy_kontorol.set_meta("zone", joy_zone)
+                joy_kontorol.position = joy_zone["pos"] - Vector2(joy_zone["r"], joy_zone["r"])
+                joy_kontorol.size = Vector2(joy_zone["r"] * 2.0, joy_zone["r"] * 2.0)
+                joy_kontorol.queue_redraw()
+        if eshare_gaz != null:
+                eshare_gaz.position = touch_zones["gaz"]["pos"] + Vector2(-110.0, -160.0) * scale_ui
+                eshare_gaz.size = Vector2(220.0, 40.0) * scale_ui
+                eshare_gaz.add_theme_font_size_override("font_size", int(30.0 * scale_ui))
 
 func _sanje_kesh(g: Control) -> void:
         var c := g.size * 0.5
@@ -2990,18 +3055,25 @@ func _dokmehaye_lamsi_besaz() -> void:
         var fnt_dokme: Font = load("res://assets/fonts/Vazirmatn-Bold.ttf")
         var zoonha := _zoonha()
         for nam in zoonha.keys():
+                # جوی‌استیک پایین‌تر با کنترل اختصاصی رسم می‌شود؛ از رسم دوباره‌اش جلوگیری کن.
+                if nam == "joy":
+                        continue
                 var z: Dictionary = zoonha[nam]
                 var halqe := Control.new()
+                halqe.set_meta("zone", z)
                 halqe.position = z["pos"] - Vector2(z["r"], z["r"])
                 halqe.size = Vector2(z["r"] * 2, z["r"] * 2)
                 halqe.draw.connect(func():
-                        var c2 := Vector2(z["r"], z["r"])
-                        halqe.draw_circle(c2, z["r"], Color(0.04, 0.05, 0.08, 0.55))
-                        halqe.draw_arc(c2, z["r"] - 2.0, 0.0, TAU, 40, Color(0.96, 0.76, 0.25, 0.75), 3.0)
-                        halqe.draw_circle(c2, z["r"] * 0.82, z["col"])
+                        var zone: Dictionary = halqe.get_meta("zone")
+                        var radius: float = zone["r"]
+                        var center := Vector2(radius, radius)
+                        halqe.draw_circle(center, radius, Color(0.04, 0.05, 0.08, 0.55))
+                        halqe.draw_arc(center, radius - 2.0, 0.0, TAU, 40, Color(0.96, 0.76, 0.25, 0.75), 3.0)
+                        halqe.draw_circle(center, radius * 0.82, zone["col"])
                         if fnt_dokme != null:
-                                halqe.draw_string(fnt_dokme, Vector2(6, z["r"] + 8), z["label"], HORIZONTAL_ALIGNMENT_CENTER, z["r"] * 2 - 12, 20, Color(1, 1, 1, 0.95)))
+                                halqe.draw_string(fnt_dokme, Vector2(6, radius + 8), zone["label"], HORIZONTAL_ALIGNMENT_CENTER, radius * 2 - 12, 20, Color(1, 1, 1, 0.95)))
                 halqe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+                dokmeha_namayesh[nam] = halqe
                 hud.add_child(halqe)
         # یادآوری گاز — تا بازیکن دکمه‌ی گاز را نشناسد
         eshare_gaz = Label.new()
@@ -3022,25 +3094,28 @@ func _dokmehaye_lamsi_besaz() -> void:
         # ── جوی‌استیکِ فرمان — پایه‌ی ثابت + دسته‌گردانِ انالوگ ──
         var j: Dictionary = zoonha["joy"]
         joy_kontorol = Control.new()
+        joy_kontorol.set_meta("zone", j)
         joy_kontorol.position = j["pos"] - Vector2(j["r"], j["r"])
         joy_kontorol.size = Vector2(j["r"] * 2, j["r"] * 2)
         joy_kontorol.draw.connect(func():
-                var c2 := Vector2(j["r"], j["r"])
+                var zone: Dictionary = joy_kontorol.get_meta("zone")
+                var radius: float = zone["r"]
+                var center := Vector2(radius, radius)
                 # پایه‌ی نیمه‌شفاف + حلقه‌ی طلاییِ مسابقه‌ای
-                joy_kontorol.draw_circle(c2, j["r"], Color(0.04, 0.05, 0.08, 0.42))
-                joy_kontorol.draw_arc(c2, j["r"] - 2.0, 0.0, TAU, 48, Color(0.96, 0.76, 0.25, 0.80), 3.0)
-                joy_kontorol.draw_arc(c2, j["r"] * 0.62, 0.0, TAU, 40, Color(1, 1, 1, 0.13), 2.0)
+                joy_kontorol.draw_circle(center, radius, Color(0.04, 0.05, 0.08, 0.42))
+                joy_kontorol.draw_arc(center, radius - 2.0, 0.0, TAU, 48, Color(0.96, 0.76, 0.25, 0.80), 3.0)
+                joy_kontorol.draw_arc(center, radius * 0.62, 0.0, TAU, 40, Color(1, 1, 1, 0.13), 2.0)
                 # چهار جهتِ راهنما
                 for sam in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-                        joy_kontorol.draw_line(c2 + sam * j["r"] * 0.66, c2 + sam * j["r"] * 0.82, Color(1, 1, 1, 0.30), 3.0)
+                        joy_kontorol.draw_line(center + sam * radius * 0.66, center + sam * radius * 0.82, Color(1, 1, 1, 0.30), 3.0)
                 # دسته‌گردان — با فرمانِ جاری جابه‌جا می‌شود
-                var kh: float = meghdare_fermane_lamsi * j["r"] * 0.58
-                var ja_daste := c2 + Vector2(kh, 0)
-                joy_kontorol.draw_circle(ja_daste, j["r"] * 0.30, Color(1, 1, 1, 0.16))
-                joy_kontorol.draw_circle(ja_daste, j["r"] * 0.26, Color(0.96, 0.76, 0.25, 0.92))
+                var kh: float = meghdare_fermane_lamsi * radius * 0.58
+                var ja_daste := center + Vector2(kh, 0)
+                joy_kontorol.draw_circle(ja_daste, radius * 0.30, Color(1, 1, 1, 0.16))
+                joy_kontorol.draw_circle(ja_daste, radius * 0.26, Color(0.96, 0.76, 0.25, 0.92))
                 # برچسبِ کوچکِ زیرِ پایه
                 if fnt_dokme != null:
-                        joy_kontorol.draw_string(fnt_dokme, Vector2(6, j["r"] * 2 - 10), "فرمان", HORIZONTAL_ALIGNMENT_CENTER, j["r"] * 2 - 12, 17, Color(1, 1, 1, 0.70)))
+                        joy_kontorol.draw_string(fnt_dokme, Vector2(6, radius * 2 - 10), "فرمان", HORIZONTAL_ALIGNMENT_CENTER, radius * 2 - 12, 17, Color(1, 1, 1, 0.70)))
         joy_kontorol.mouse_filter = Control.MOUSE_FILTER_IGNORE
         hud.add_child(joy_kontorol)
 
@@ -3048,8 +3123,8 @@ func _dokmehaye_lamsi_besaz() -> void:
 # روی هر گوشی‌ای با هر نسبت تصویر، دکمه‌ها داخل کادر می‌مانند — اندازه‌ها از ابعاد واقعی صفحه می‌آیند
 func _zoonha() -> Dictionary:
         var vp: Vector2 = get_viewport().get_visible_rect().size
-        var W := maxf(vp.x, 640.0)
-        var H := maxf(vp.y, 360.0)
+        var W := maxf(vp.x, 1.0)
+        var H := maxf(vp.y, 1.0)
         var r_asli := clampf(H * 0.098, 44.0, 78.0)
         var labe := clampf(H * 0.055, 22.0, 46.0)          # فاصله از لبه‌ی پایین
         var kenar := clampf(W * 0.045, 60.0, 200.0)        # فاصله از لبه‌های چپ/راست
@@ -3184,7 +3259,7 @@ func _process(dt: float) -> void:
                                 A.sfx_baz("boost")
                         halat = "race"
                         matne_vasat.text = ""
-        _voroode_mosabeqe()
+        _voroode_mosabeqe(dt)
         if halat == "race" or halat == "finish":
                 zamane_mosabeqe += dt
                 _hasteye_fizik(dt)
@@ -3194,7 +3269,7 @@ func _process(dt: float) -> void:
         _tike_milad(dt)
         _tike_azm_ertebat(dt)
 
-func _voroode_mosabeqe() -> void:
+func _voroode_mosabeqe(dt: float) -> void:
         var ks := _ferman_kibord()
         # فرمان = جوی‌استیکِ انالوگ (با منطقه‌ی مرده) + کلید
         var magh_lamsi := 0.0
@@ -3212,7 +3287,7 @@ func _voroode_mosabeqe() -> void:
         if dar_gir:
                 # برگشت خودکار: گاز قطع، عقب، فرمان به سمت داخل جاده
                 paye_gaz = 0.0
-                v_jelo = move_toward(v_jelo, -8.0, 20.0 * get_process_delta_time())
+                v_jelo = move_toward(v_jelo, -8.0, 20.0 * dt)
                 mizane_ferman = clampf(-signf(janebi_e) * 0.85, -1.0, 1.0)
         if eshare_gaz != null and is_instance_valid(eshare_gaz):
                 eshare_gaz.visible = halat == "race" and not gaz_feshorde and not otopilot and zamane_mosabeqe < 9.0
